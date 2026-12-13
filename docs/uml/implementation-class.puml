@@ -3,9 +3,9 @@ skinparam classAttributeIconSize 0
 hide empty members
 package "Frontend (JavaScript)" {
  class AuthController {
-  +signUp(email, password)
-  +signIn(email, password)
-  +signOut()
+  +signUp(email: string, password: string): Promise
+  +signIn(email: string, password: string): Promise
+  +signOut(): Promise<void>
  }
  class ChildController {
   +repository
@@ -27,7 +27,7 @@ package "Frontend (JavaScript)" {
   +list(userId)
  }
  class "ScreeningController" as FScreeningController {
-  +predict(payload, session)
+  +predict(payload: object, session: object): Promise
  }
  ChildController --> ChildRepository
  HistoryController --> HistoryRepository
@@ -37,17 +37,17 @@ package "Backend (Python)" {
   +service
   +repository
   +router
-  +predict(payload, authorization): PredictionOutput
+  +predict(payload: ScreeningInput, authorization: str?): dict
  }
  class ScreeningService {
   +model_service
-  +classify(payload): dict
+  +classify(payload: ScreeningInput): dict
  }
  class MLModelService {
   +model_path
   +enabled
-  +to_features(data): DataFrame
-  +predict(data): tuple
+  +to_features(data: dict): DataFrame?
+  +predict(data: dict): tuple
  }
  class ScreeningRepository {
   +url

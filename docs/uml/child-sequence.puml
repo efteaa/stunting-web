@@ -8,7 +8,9 @@ User -> ChildProfilePage : Buka Data Anak
 ChildProfilePage -> ChildController : list(userId)
 ChildController -> ChildRepository : list(userId)
 ChildRepository -> DB : SELECT children (RLS)
-DB --> ChildProfilePage : daftar melalui repository/controller
+DB --> ChildRepository : data / error
+ChildRepository --> ChildController : data / error
+ChildController --> ChildProfilePage : daftar profil / error
 alt tambah atau ubah
  User -> ChildProfilePage : Simpan profil
  ChildProfilePage -> ChildController : save(userId,id,input)
