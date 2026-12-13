@@ -18,7 +18,7 @@ export default function ScreeningPage(){
  try{const payload={...form,child_id:form.child_id||null,child_name:form.child_name.trim()||null,age_month:Number(form.age_month),height_cm:Number(form.height_cm),weight_kg:Number(form.weight_kg)};
  for(const k of ["birth_weight_kg","birth_length_cm"])payload[k]=form[k]===""?null:Number(form[k]);
  const result=await screeningController.predict(payload,session);
- sessionStorage.setItem("stuntaware_latest",JSON.stringify({input:payload,result}));router.push("/result");
+ sessionStorage.setItem("stuntaware_latest",JSON.stringify({input:payload,result,ownerId:userId||null}));router.push("/result");
  }catch(e){setError(e.message);}finally{setLoading(false);}}
  return <div className="container form-shell"><div className="form-head"><span className="kicker">Screening awal</span><h2>Masukkan data pertumbuhan anak</h2><p>{session?"Hasil pemeriksaan disimpan pada akun setelah klasifikasi berhasil.":"Mode guest: hasil ditampilkan untuk sesi ini dan tidak disimpan ke database."}</p></div>
  <form className="form-card" onSubmit={submit}><div className="form-grid">

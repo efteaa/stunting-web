@@ -10,6 +10,8 @@ export class AuthController {
   async signIn(email, password) {
     const {data,error} = await this.client().auth.signInWithPassword({email,password});
     if(error) throw new Error(error.message);
+    sessionStorage.removeItem("stuntaware_latest");
+    localStorage.removeItem("stuntaware_history");
     return data;
   }
   async signOut() {

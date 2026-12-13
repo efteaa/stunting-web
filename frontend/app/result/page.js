@@ -1,11 +1,14 @@
 "use client";
 import {useEffect,useState} from "react";
 import Link from "next/link";
+import {useSession} from "../../hooks/useSession";
 const labels={severely_stunted_range:"Di bawah −3 SD",stunted_range:"Di bawah −2 SD",not_stunted_by_hfa_cutoff:"Tidak di bawah −2 SD"};
 const mlLabels={experimental_model_disabled:"Model penelitian belum diaktifkan.",outside_training_support:"Data berada di luar cakupan pelatihan model.",model_not_available:"File model belum tersedia."};
 export default function ResultPage(){
+ const {session,ready}=useSession();
  const [data,setData]=useState(null);useEffect(()=>{try{setData(JSON.parse(sessionStorage.getItem("stuntaware_latest")||"null"));}catch{}},[]);
- if(!data)return <div className="container result-shell"><h2>Belum ada hasil screening</h2><Link href="/screening">Mulai screening</Link></div>;
+ if(!ready)return <div className="container result-shell">Memuat sesi...</div>;
+ if(!data||data.ownerId!==(session?.user?.id||null))return <div className="container result-shell"><h2>Belum ada hasil screening</h2><Link href="/screening">Mulai screening</Link></div>;
  const {input,result}=data,ref=result.who_screening?.reference;
  return <div className="container result-shell"><div className="result-hero"><span className="kicker">Hasil screening antropometri</span><h2>{input.child_name||"Anak"}</h2><p>{input.age_month} bulan · {input.gender==="female"?"Perempuan":"Laki-laki"}</p>
  <div className="metrics"><div className="metric"><small>Tinggi / panjang</small><strong>{input.height_cm} cm</strong></div><div className="metric"><small>Berat</small><strong>{input.weight_kg} kg</strong></div><div className="metric"><small>Rentang acuan WHO</small><strong style={{fontSize:16}}>{labels[result.growth_status]||result.growth_status}</strong></div></div>
