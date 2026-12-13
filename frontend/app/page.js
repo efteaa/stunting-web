@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function Home(){
+export default function HomePage(){
   return <>
     <section className="hero"><div className="container hero-grid">
       <div>

@@ -1,4 +1,4 @@
-export default function Education(){
+export default function EducationPage(){
  return <div className="container form-shell"><div className="form-head"><span className="kicker">Edukasi preventif</span><h2>Kenali indikator pertumbuhan dengan benar</h2><p className="lead">Konten ini mendukung tujuan skripsi: membantu masyarakat membedakan stunting dari kondisi gizi lain dan mendorong pemantauan pertumbuhan rutin.</p></div>
  <div className="grid-2">
   <article className="article"><h3>Apa itu stunting?</h3><p>Stunting adalah kondisi ketika panjang/tinggi badan menurut umur berada sangat rendah dibandingkan standar pertumbuhan. Penilaian tidak dilakukan dari berat badan saja.</p><ul><li>Indikator utama: panjang/tinggi badan menurut umur.</li><li>Ambang yang umum digunakan: di bawah −2 SD standar WHO.</li><li>Pengukuran perlu dilakukan dengan teknik dan alat yang benar.</li></ul></article>

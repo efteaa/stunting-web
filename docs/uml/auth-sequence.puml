@@ -1,0 +1,17 @@
+@startuml
+actor User
+boundary "RegisterPage / LoginPage" as Page
+control AuthController
+participant "Supabase Auth" as Auth
+User -> Page : email, password
+alt register
+ Page -> AuthController : signUp(email, password)
+ AuthController -> Auth : auth.signUp()
+else login
+ Page -> AuthController : signIn(email, password)
+ AuthController -> Auth : auth.signInWithPassword()
+end
+Auth --> AuthController : session / confirmation / error
+AuthController --> Page : data / error
+Page --> User : Data Anak / konfirmasi email / pesan error
+@enduml

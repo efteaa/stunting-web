@@ -13,6 +13,7 @@ test("UC-03 and UC-04 guest screening without database history",async({page})=>{
  await expect(page).toHaveURL(/\/result$/);
  await expect(page.getByText("Hasil tidak disimpan ke database.")).toBeVisible();
  await expect(page.getByText("Model penelitian belum diaktifkan.",{exact:false})).toBeVisible();
+ await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:"test-results/result.png",fullPage:true});
  await page.goto("/history");
  await expect(page.getByText("Riwayat hanya tersedia",{exact:false})).toBeVisible();
@@ -24,4 +25,5 @@ test("guest public pages",async({page})=>{
    await page.screenshot({path:"test-results/"+name+".png",fullPage:true});
  }
  await page.goto("/children");await expect(page.getByText("Masuk untuk mengelola profil anak.")).toBeVisible();
+ await page.screenshot({path:"test-results/children-guest.png",fullPage:true});
 });
