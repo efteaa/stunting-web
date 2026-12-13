@@ -11,13 +11,15 @@ class ScreeningController:
         self.router.add_api_route("/predict", self.predict, methods=["POST"], response_model=PredictionOutput)
 
     def predict(self, payload: ScreeningInput, authorization: str | None = Header(default=None)):
-        if authorization and not authorization.startswith("Bearer "):
+        if authorization is not None and (not authorization.startswith("Bearer ") or not authorization[7:].strip()):
             raise HTTPException(401, "Sesi pengguna tidak valid")
         if payload.child_id is not None and not authorization:
             raise HTTPException(401, "Login diperlukan untuk menggunakan profil anak")
+        if authorization and payload.child_id is None:
+            raise HTTPException(422, "Pilih profil anak sebelum menyimpan hasil")
         try:
             result = self.service.classify(payload)
-        except (ValueError, KeyError, TypeError, AttributeError, OSError):
+        except (ValueError, KeyError, TypeError, AttributeError, OSError, ImportError):
             raise HTTPException(503, "Model belum dapat memproses data")
         if authorization:
             saved_id = self.repository.save(authorization.removeprefix("Bearer "), payload, result)

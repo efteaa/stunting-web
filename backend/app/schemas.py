@@ -7,10 +7,10 @@ class ScreeningInput(BaseModel):
     child_name: Optional[str] = Field(default=None, min_length=1, max_length=80)
     age_month: int = Field(ge=0, le=60)
     gender: Literal["female", "male"]
-    height_cm: float = Field(gt=30, lt=140)
-    weight_kg: float = Field(gt=1, lt=50)
-    birth_weight_kg: Optional[float] = Field(default=None, gt=0.3, lt=8)
-    birth_length_cm: Optional[float] = Field(default=None, gt=20, lt=70)
+    height_cm: float = Field(gt=30, lt=140, multiple_of=0.1)
+    weight_kg: float = Field(gt=1, lt=50, multiple_of=0.01)
+    birth_weight_kg: Optional[float] = Field(default=None, gt=0.3, lt=8, multiple_of=0.01)
+    birth_length_cm: Optional[float] = Field(default=None, gt=20, lt=70, multiple_of=0.1)
     breastfeeding: Optional[Literal["yes", "no", "unknown", "exclusive", "non_exclusive"]] = None
 
 class PredictionOutput(BaseModel):

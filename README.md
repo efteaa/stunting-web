@@ -1,50 +1,23 @@
-# StuntAware — demo website skripsi
+# StuntAware
 
-Website simulasi untuk proposal **Pengembangan Sistem Klasifikasi Risiko Stunting Berbasis Website dengan Pendekatan Edukasi Preventif Menggunakan Machine Learning** (Bab 1–3, versi 16 September 2026).
+Website penelitian screening awal pertumbuhan anak dan edukasi stunting. Antarmuka menggunakan Next.js; API menggunakan FastAPI; akun dan riwayat menggunakan Supabase. Hasil antropometri WHO dan klasifikasi model penelitian ditampilkan terpisah.
 
-**Website:** https://efteaa.github.io/stunting-web/
-
-Halaman publik berada di branch `gh-pages`. Jika GitHub Pages belum aktif, buka **Settings → Pages**, pilih **Deploy from a branch**, lalu pilih `gh-pages` dan `/(root)`. Simpan pengaturan tersebut untuk mengaktifkan alamat website di atas.
-
-## Coba langsung
-
-Buka [`demo.html`](demo.html) di browser. Form, hasil, edukasi, dan riwayat lokal bekerja tanpa instalasi atau akun. Ini cocok untuk menunjukkan alur pada bimbingan. Data riwayat tersimpan **hanya di browser/perangkat yang dipakai**, bukan di server; gunakan data contoh, bukan identitas anak sungguhan.
+## Menjalankan aplikasi
+1. Backend: dari folder `backend`, buat virtual environment, instal `requirements.txt`, lalu jalankan `uvicorn app.main:app --port 8000`.
+2. Frontend: dari folder `frontend`, salin `.env.example` menjadi `.env.local`, atur URL API, jalankan `npm install` dan `npm run dev`. Buka http://localhost:3000.
+3. Untuk fitur akun, siapkan proyek Supabase uji dan terapkan `supabase/schema.sql` serta migrasi `supabase/migrations/20261213_save_screening.sql`. Lihat [konfigurasi lokal](docs/LOCAL_SETUP_REVIEW.md). Service-role key hanya boleh digunakan di server.
 
 ## Struktur
+- `frontend/app`: halaman Beranda, Daftar, Masuk, Data Anak, Screening, Hasil, Riwayat, Edukasi dan Bantuan.
+- `frontend/controllers`, `frontend/repositories`: autentikasi, profil, riwayat, dan request screening.
+- `backend/app/controllers`, `services`, `repositories`: penerimaan API, logika klasifikasi, adapter model dan penyimpanan.
+- `backend/scripts`: eksperimen validasi berkelompok dan uji model terlatih.
+- `supabase`: skema, kebijakan akses dan transaksi penyimpanan.
+- `docs/uml`: sumber diagram implementasi; [pemetaan use case](docs/THESIS_TRACEABILITY.md).
 
-- `frontend/`: antarmuka Next.js; beranda, form, hasil, edukasi, riwayat, halaman login.
-- `backend/`: API FastAPI. Selama belum ada model, memakai ambang panjang/tinggi menurut umur WHO untuk simulasi. Adapter model tersedia untuk integrasi kemudian.
-- `supabase/schema.sql`: rancangan tabel dan RLS untuk fase berikutnya; belum diperlukan untuk demo dan **belum terhubung** ke riwayat.
-- `docs/`: pemetaan Bab 1–3 dan skenario black-box.
+## Model dan pengujian
+Notebook asli berisi eksperimen awal. [Validasi tambahan](docs/ML_VALIDATION.md) menghasilkan artefak Joblib beserta metrik. Mode ML dinonaktifkan secara default; lihat [kontrak model](backend/model/README.md) sebelum mengaktifkan eksperimen.
 
-## Jalankan versi Next.js + API
+`python -m pytest -q` dari backend menjalankan uji API. Workflow GitHub Actions menjalankan build Next.js, Playwright, validasi model, dan pengujian SQL pada PostgreSQL uji. Uji PostgreSQL menggunakan fixture autentikasi, bukan proyek Supabase nyata. Hasil dan cakupan dilaporkan terpisah.
 
-Terminal 1:
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
-
-Terminal 2:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Buka http://localhost:3000. Dokumentasi API: http://localhost:8000/docs. `NEXT_PUBLIC_API_URL` dapat diatur untuk alamat API lain. Tanpa backend, gunakan `demo.html`.
-
-## Saat model dari tim data sudah siap
-
-Sepakati nama kolom, satuan, encoding, rentang data, label kelas, dan preprocessing dengan tim EDA. Simpan **pipeline preprocessing + estimator** sebagai `backend/model/stunting_model.joblib`, lalu sesuaikan peta label pada `backend/app/predictor.py`. Jangan menaruh model tak tepercaya di server: file joblib dapat menjalankan kode ketika dimuat. Jalankan pengujian end-to-end, metrik accuracy/precision/recall/F1, serta kalibrasi interpretasi “risiko” sebelum menyebut hasil sebagai prediksi ML.
-
-## Batas demo
-
-Label rendah/sedang/tinggi saat ini hanya memetakan posisi panjang/tinggi terhadap ambang WHO (≥−2 SD, <−2 SD, <−3 SD), **bukan probabilitas stunting di masa depan**. Berat badan dicatat, tetapi tidak digunakan dalam kategori WHO ini. Stunting berbeda dari underweight. Hasil perlu dikonfirmasi tenaga kesehatan dan bukan diagnosis.
-
-Acuan: [WHO length/height-for-age](https://www.who.int/tools/child-growth-standards/standards/length-height-for-age), [WHO malnutrition](https://www.who.int/health-topics/malnutrition).
+Demo statis lama pada GitHub Pages bukan deployment aplikasi ini. Gunakan data contoh; hasil screening bukan diagnosis atau prediksi kejadian stunting masa depan.
