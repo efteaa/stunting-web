@@ -1,19 +1,17 @@
+from uuid import UUID
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
-
 class ScreeningInput(BaseModel):
-    child_name: str = Field(min_length=1, max_length=80)
+    child_id: Optional[UUID] = None
+    child_name: Optional[str] = Field(default=None, min_length=1, max_length=80)
     age_month: int = Field(ge=0, le=60)
     gender: Literal["female", "male"]
     height_cm: float = Field(gt=30, lt=140)
     weight_kg: float = Field(gt=1, lt=50)
     birth_weight_kg: Optional[float] = Field(default=None, gt=0.3, lt=8)
     birth_length_cm: Optional[float] = Field(default=None, gt=20, lt=70)
-    breastfeeding: Optional[Literal["exclusive", "non_exclusive", "unknown"]] = None
-    parent_education: Optional[str] = Field(default=None, max_length=80)
-    economic_index: Optional[float] = Field(default=None, ge=0, le=100)
-
+    breastfeeding: Optional[Literal["yes", "no", "unknown", "exclusive", "non_exclusive"]] = None
 
 class PredictionOutput(BaseModel):
     screening_id: str
@@ -21,5 +19,7 @@ class PredictionOutput(BaseModel):
     growth_status: str
     who_screening: dict
     ml_prediction: Optional[dict] = None
+    ml_status: str
     recommendation: str
     disclaimer: str
+    saved: bool = False
