@@ -1,0 +1,88 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+package "Frontend (JavaScript)" {
+ class AuthController {
+  +signUp(email: string, password: string): Promise
+  +signIn(email: string, password: string): Promise
+  +signOut(): Promise<void>
+ }
+ class ChildController {
+  +repository
+  +list(userId)
+  +save(userId, id, input)
+  +remove(userId, id)
+ }
+ class ChildRepository {
+  +list(userId)
+  +create(userId, profile)
+  +update(userId, id, profile)
+  +remove(userId, id)
+ }
+ class HistoryController {
+  +repository
+  +list(userId)
+ }
+ class HistoryRepository {
+  +list(userId)
+ }
+ class "ScreeningController" as FScreeningController {
+  +predict(payload: object, session: object): Promise
+ }
+ ChildController --> ChildRepository
+ HistoryController --> HistoryRepository
+}
+package "Backend (Python)" {
+ class "ScreeningController" as BScreeningController {
+  +service
+  +repository
+  +router
+  +predict(payload: ScreeningInput, authorization: str?): dict
+ }
+ class ScreeningService {
+  +model_service
+  +classify(payload: ScreeningInput): dict
+ }
+ class MLModelService {
+  +model_path
+  +enabled
+  +to_features(data: dict): DataFrame?
+  +predict(data: dict): tuple
+ }
+ class ScreeningRepository {
+  +url
+  +anon
+  +service
+  +save(token, payload, result)
+ }
+ class ScreeningInput {
+  +child_id: UUID?
+  +child_name: str?
+  +age_month: int
+  +gender: str
+  +height_cm: float
+  +weight_kg: float
+  +birth_weight_kg: float?
+  +birth_length_cm: float?
+  +breastfeeding: str?
+ }
+ class PredictionOutput {
+  +screening_id: str
+  +risk_level: str
+  +growth_status: str
+  +who_screening: dict
+  +ml_prediction: dict?
+  +ml_status: str
+  +recommendation: str
+  +disclaimer: str
+  +saved: bool
+ }
+ BScreeningController --> ScreeningService
+ BScreeningController --> ScreeningRepository
+ BScreeningController ..> ScreeningInput
+ BScreeningController ..> PredictionOutput
+ ScreeningService --> MLModelService
+ ScreeningService ..> ScreeningInput
+}
+FScreeningController ..> BScreeningController : HTTP POST /predict
+@enduml

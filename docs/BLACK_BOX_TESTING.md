@@ -1,14 +1,19 @@
-# Rencana Black-box Testing
+# Pengujian fungsional
 
-| No | Fitur | Skenario | Hasil yang diharapkan |
-|---|---|---|---|
-| 1 | Input data anak | Semua field wajib valid | Sistem menerima input dan memproses screening |
-| 2 | Input data anak | Nama kosong | Sistem menampilkan pesan field wajib |
-| 3 | Input usia | Usia > 60 bulan | Sistem menolak input dan menampilkan validasi |
-| 4 | Input tinggi | Tinggi kosong/tidak numerik | Sistem menolak input |
-| 5 | Klasifikasi | Data valid, model belum tersedia | Sistem menampilkan fallback WHO dan memberi label sumber klasifikasi |
-| 6 | Klasifikasi | Data valid, model final tersedia | Sistem menampilkan hasil model ML dan mencatat sumber model |
-| 7 | Hasil | Risiko sedang/tinggi | Sistem menampilkan anjuran tindak lanjut umum dan disclaimer |
-| 8 | Riwayat | Setelah screening berhasil | Hasil muncul di halaman riwayat |
-| 9 | Edukasi | Buka halaman edukasi | Informasi stunting vs underweight tampil |
-| 10 | Login | Supabase belum dikonfigurasi | Sistem memberi feedback konfigurasi, tidak crash |
+| Skenario | Ekspektasi |
+|---|---|
+| GET /health | HTTP 200 |
+| Guest dengan antropometri valid, ML tidak aktif | Hasil WHO, saved=false |
+| Nama guest kosong | Diperbolehkan |
+| Usia/tinggi/berat invalid atau presisi tidak sesuai database | HTTP 422 |
+| Profile ID tanpa token | HTTP 401 |
+| Token kosong | HTTP 401 |
+| Token tanpa profile ID | HTTP 422 |
+| File ML hilang atau input di luar rentang | Status eksplisit; kelas ML tidak tersedia |
+| Model terlatih dengan input yang didukung | Label Yes/No terpisah dari WHO |
+| Register/login/logout | Sesi sah dan navigasi sesuai (perlu Supabase nyata) |
+| CRUD profil dan riwayat akun | Hanya data milik akun (perlu Supabase nyata) |
+| RLS dan RPC | Uji SQL lintas akun, konsistensi ID, rollback dan cascade |
+| Browser desktop/mobile | Alur guest, validasi, reset dan hasil |
+
+Bukti dijalankan melalui pytest, Playwright, script model dan test SQL. Lihat GitHub Actions untuk hasil aktual. Fixture database bukan pengujian Supabase Auth atau PostgREST nyata.

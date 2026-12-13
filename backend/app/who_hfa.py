@@ -4,7 +4,9 @@ Source: WHO Child Growth Standards tables (birth to 2 years length-for-age,
 and 2 to 5 years height-for-age). This module stores the -3 SD, -2 SD, and
 median values needed for a transparent screening fallback.
 
-Important: this is not the thesis ML model and is not a medical diagnosis.
+Reference: https://www.who.int/tools/child-growth-standards/standards/length-height-for-age
+Rounded monthly field-table cutoffs; length before 24 months, height from 24 months.
+This is not an exact LMS z-score calculation or a medical diagnosis.
 """
 
 GIRLS_ROWS = """

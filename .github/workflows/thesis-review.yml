@@ -1,0 +1,128 @@
+name: Thesis review tests
+on:
+  push:
+    branches: [thesis-implementation-review]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r ../backend/requirements.txt
+      - run: npm install --no-save @playwright/test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/guest.spec.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guest-browser-evidence
+          path: frontend/test-results
+  model_validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-ml.txt
+      - run: python scripts/train_grouped_validation.py
+      - run: python scripts/check_exported_model.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experimental-model-validation
+          path: backend/experiment_output
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: stuntaware_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          psql -h localhost -U postgres -d stuntaware_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/bootstrap.sql \
+            -f supabase/schema.sql \
+            -f supabase/migrations/20261213_save_screening.sql \
+            -f supabase/tests/test_screening.sql
+  ml_browser:
+    needs: model_validation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      ENABLE_EXPERIMENTAL_ML: 'true'
+      MODEL_PATH: ${{ github.workspace }}/backend/experiment_output/stunting_model.joblib
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: experimental-model-validation
+          path: backend/experiment_output
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r ../backend/requirements-ml.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - run: npm install --no-save @playwright/test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/ml.spec.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ml-browser-evidence
+          path: frontend/test-results
+  notebook_figures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python backend/scripts/export_notebook_figures.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-notebook-figures
+          path: backend/notebook_figures

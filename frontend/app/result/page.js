@@ -1,24 +1,18 @@
 "use client";
-import { useEffect,useState } from "react";
+import {useEffect,useState} from "react";
 import Link from "next/link";
-import RiskBadge from "../../components/RiskBadge";
-
-const growthLabel={severely_stunted_range:"Di bawah −3 SD",stunted_range:"Di bawah −2 SD",not_stunted_by_hfa_cutoff:"Tidak di bawah −2 SD",ml_risk_classification:"Klasifikasi model ML"};
-export default function Result(){
- const [data,setData]=useState(null); useEffect(()=>{try{setData(JSON.parse(sessionStorage.getItem("stuntaware_latest")||"null"))}catch{}},[]);
- if(!data) return <div className="container result-shell"><div className="empty"><h3>Belum ada hasil screening</h3><p>Isi data anak terlebih dahulu.</p><Link className="btn btn-primary" href="/screening">Mulai screening</Link></div></div>;
- const {input,result}=data; const ref=result.who_screening?.reference; const usingML=!!result.ml_prediction;
- return <div className="container result-shell">
-  <div className="result-hero">
-   <div className="result-row"><div><span className="kicker">{usingML?"Klasifikasi model":"Simulasi berdasarkan acuan WHO"}</span><h2 style={{marginTop:7}}>{input.child_name}</h2><p className="subtle">{input.age_month} bulan · {input.gender==="female"?"Perempuan":"Laki-laki"}</p></div><RiskBadge level={result.risk_level}/></div>
-   <div className="metrics"><div className="metric"><small>Tinggi/panjang</small><strong>{input.height_cm} cm</strong></div><div className="metric"><small>Berat</small><strong>{input.weight_kg} kg</strong></div><div className="metric"><small>Interpretasi</small><strong style={{fontSize:16}}>{growthLabel[result.growth_status]||result.growth_status}</strong></div></div>
-   <div className="card" style={{marginTop:20,background:"#f7fbf8"}}><h3>Apa artinya?</h3><p>{result.recommendation}</p>{ref && <p className="helper">Acuan WHO untuk usia/jenis kelamin ini: ambang −3 SD {ref.minus_3_sd_cm} cm, ambang −2 SD {ref.minus_2_sd_cm} cm, median {ref.median_cm} cm. Berat badan tidak digunakan dalam kategori demo ini.</p>}</div>
-   <div className="notice" style={{marginTop:16}}>{result.disclaimer}</div>
-  </div>
-  <div className="grid-2" style={{marginTop:20}}>
-   <div className="card"><span className="tag">Sumber hasil</span><h3 style={{marginTop:12}}>{usingML?"Model machine learning":"Acuan WHO untuk demo"}</h3><p className="subtle">{usingML?"Backend menggunakan pipeline model yang dipasang sebagai klasifikasi utama.":"Kategori rendah/sedang/tinggi pada demo memetakan rentang panjang/tinggi menurut umur, bukan peluang anak akan mengalami stunting di masa depan. Model ML dan evaluasinya masih dalam pengerjaan."}</p><a href="https://www.who.int/tools/child-growth-standards/standards/length-height-for-age" target="_blank" rel="noreferrer" className="helper">Lihat tabel pertumbuhan WHO ↗</a></div>
-   <div className="card"><span className="tag">Stunting ≠ underweight</span><h3 style={{marginTop:12}}>Indikatornya berbeda</h3><p className="subtle">Stunting berkaitan dengan tinggi/panjang badan menurut umur, sedangkan underweight berkaitan dengan berat badan menurut umur. Berat badan rendah tidak otomatis berarti anak stunting.</p><Link href="/education" className="btn btn-secondary">Baca edukasi</Link></div>
-  </div>
-  <div className="actions"><Link href="/screening" className="btn btn-primary">Screening lagi</Link><Link href="/history" className="btn btn-secondary">Lihat riwayat</Link></div>
- </div>
+import {useSession} from "../../hooks/useSession";
+const labels={severely_stunted_range:"Di bawah −3 SD",stunted_range:"Di bawah −2 SD",not_stunted_by_hfa_cutoff:"Tidak di bawah −2 SD"};
+const mlLabels={experimental_model_disabled:"Model penelitian belum diaktifkan.",outside_training_support:"Data berada di luar cakupan pelatihan model.",model_not_available:"File model belum tersedia."};
+export default function ResultPage(){
+ const {session,ready}=useSession();
+ const [data,setData]=useState(null);useEffect(()=>{try{setData(JSON.parse(sessionStorage.getItem("stuntaware_latest")||"null"));}catch{}},[]);
+ if(!ready)return <div className="container result-shell">Memuat sesi...</div>;
+ if(!data||data.ownerId!==(session?.user?.id||null))return <div className="container result-shell"><h2>Belum ada hasil screening</h2><Link href="/screening">Mulai screening</Link></div>;
+ const {input,result}=data,ref=result.who_screening?.reference;
+ return <div className="container result-shell"><div className="result-hero"><span className="kicker">Hasil screening antropometri</span><h2>{input.child_name||"Anak"}</h2><p>{input.age_month} bulan · {input.gender==="female"?"Perempuan":"Laki-laki"}</p>
+ <div className="metrics"><div className="metric"><small>Tinggi / panjang</small><strong>{input.height_cm} cm</strong></div><div className="metric"><small>Berat</small><strong>{input.weight_kg} kg</strong></div><div className="metric"><small>Rentang acuan WHO</small><strong style={{fontSize:16}}>{labels[result.growth_status]||result.growth_status}</strong></div></div>
+ <h3>Informasi tindak lanjut</h3><p>{result.recommendation}</p>{ref&&<p className="helper">Ambang −3 SD: {ref.minus_3_sd_cm} cm; −2 SD: {ref.minus_2_sd_cm} cm. Berat badan tidak menentukan kategori tinggi menurut umur.</p>}
+ <div className="card"><h3>Klasifikasi model penelitian</h3>{result.ml_prediction?<><p>Kelas dataset: {result.ml_prediction.class_label} ({result.ml_prediction.model_name})</p><p>Hasil eksperimental, bukan diagnosis atau perkiraan risiko masa depan.</p></>:<p>{mlLabels[result.ml_status]||"Klasifikasi ML belum tersedia."} Hasil di atas menggunakan acuan WHO.</p>}</div>
+ <p>{result.saved?"Hasil tersimpan pada akun.":"Hasil tidak disimpan ke database."}</p><div className="notice">{result.disclaimer}</div></div><div className="actions"><Link href="/screening" className="btn btn-primary">Screening lagi</Link><Link href="/education" className="btn btn-secondary">Baca edukasi</Link>{result.saved&&<Link href="/history" className="btn btn-secondary">Lihat riwayat</Link>}</div></div>;
 }

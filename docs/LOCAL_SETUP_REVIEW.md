@@ -1,0 +1,7 @@
+# Menjalankan branch review
+1. Checkout branch thesis-implementation-review.
+2. Supabase: gunakan project uji, jalankan supabase/schema.sql untuk database kosong lalu supabase/migrations/20261213_save_screening.sql. Jangan menjalankan schema.sql berulang tanpa memeriksa policy yang sudah ada. Atur autentikasi email, site URL dan redirect URL ke origin frontend. Jangan memasukkan data anak sungguhan.
+3. Backend: pip install -r requirements.txt dari folder backend. Ekspor SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (server-only), CORS_ORIGINS sesuai origin frontend. Jalankan uvicorn app.main:app --port 8000. Default ML disabled; gunakan hanya file Joblib lokal tepercaya dengan metadata sesuai notebook setelah validasi.
+4. Frontend: di folder frontend buat .env.local berisi NEXT_PUBLIC_API_URL=http://127.0.0.1:8000, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY. Jangan pernah gunakan service role key di frontend. npm install; npm run dev.
+5. Uji guest tanpa konfigurasi Supabase; uji akun menggunakan project uji dan dua akun milik tim. pytest di backend untuk pengujian unit/API. Lihat workflow review untuk uji build dan browser.
+6. Untuk Bab 4 screenshot, gunakan data contoh dan bukti pengujian sesuai hasil aktual. Demo gh-pages lama tidak menunjukkan backend branch ini.

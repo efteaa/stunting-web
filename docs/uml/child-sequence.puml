@@ -1,0 +1,27 @@
+@startuml
+actor "Logged In User" as User
+boundary ChildProfilePage
+control ChildController
+participant ChildRepository
+database "Supabase PostgreSQL" as DB
+User -> ChildProfilePage : Buka Data Anak
+ChildProfilePage -> ChildController : list(userId)
+ChildController -> ChildRepository : list(userId)
+ChildRepository -> DB : SELECT children (RLS)
+DB --> ChildRepository : data / error
+ChildRepository --> ChildController : data / error
+ChildController --> ChildProfilePage : daftar profil / error
+alt tambah atau ubah
+ User -> ChildProfilePage : Simpan profil
+ ChildProfilePage -> ChildController : save(userId,id,input)
+ ChildController -> ChildRepository : create(...) / update(...)
+else hapus dan konfirmasi
+ User -> ChildProfilePage : Hapus
+ ChildProfilePage -> ChildController : remove(userId,id)
+ ChildController -> ChildRepository : remove(userId,id)
+end
+ChildRepository -> DB : INSERT / UPDATE / DELETE (RLS)
+DB --> ChildRepository : data / error
+ChildRepository --> ChildController : data / error
+ChildController --> ChildProfilePage : data / error
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+actor User
+boundary ScreeningPage
+control "frontend.ScreeningController" as FC
+control "backend.ScreeningController" as BC
+control ScreeningService as SS
+control MLModelService as ML
+participant ScreeningRepository as Repo
+database Supabase
+boundary ResultPage
+User -> ScreeningPage : Klasifikasikan
+ScreeningPage -> FC : predict(payload, session)
+FC -> BC : POST /predict
+alt invalid input
+ BC --> FC : HTTP 422
+ FC --> ScreeningPage : pesan validasi
+else valid input
+ BC -> SS : classify(payload)
+ SS -> SS : classify_who_hfa(...)
+ SS -> ML : predict(data)
+ ML --> SS : binary prediction or explicit unavailable status
+ SS --> BC : result
+ alt akun dengan sesi
+ BC -> Repo : save(token, payload, result)
+ Repo -> Supabase : verify token (/auth/v1/user)
+ Repo -> Supabase : save_screening_result RPC
+ Supabase --> Repo : prediction_id / error
+ Repo --> BC : saved ID / error
+ else guest
+ note right of BC: Tidak menyimpan hasil
+ end
+ BC --> FC : PredictionOutput
+ FC --> ScreeningPage : result
+ ScreeningPage -> ResultPage : navigate /result
+ ResultPage --> User : WHO and ML displayed separately
+end
+@enduml

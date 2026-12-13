@@ -1,0 +1,17 @@
+@startuml
+actor "Logged In User" as User
+boundary HistoryPage
+control HistoryController
+participant HistoryRepository
+database "Supabase PostgreSQL" as DB
+User -> HistoryPage : Buka Riwayat
+HistoryPage -> HistoryController : list(userId)
+HistoryController -> HistoryRepository : list(userId)
+HistoryRepository -> DB : SELECT predictions + measurements + children
+DB --> HistoryRepository : data own user / error
+HistoryRepository --> HistoryController : data
+HistoryController --> HistoryPage : data
+HistoryPage --> User : daftar / kosong / error
+User -> HistoryPage : Lihat detail
+HistoryPage --> User : detail pemeriksaan
+@enduml

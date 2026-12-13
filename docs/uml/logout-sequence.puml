@@ -1,0 +1,13 @@
+@startuml
+actor "Logged In User" as User
+boundary NavBar
+control AuthController
+participant "Supabase Auth" as Auth
+User -> NavBar : Keluar
+NavBar -> AuthController : signOut()
+AuthController -> Auth : auth.signOut()
+Auth --> AuthController : success / error
+AuthController -> AuthController : clear sessionStorage and legacy localStorage
+AuthController --> NavBar : completion
+NavBar --> User : Beranda
+@enduml
