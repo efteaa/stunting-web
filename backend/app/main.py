@@ -44,7 +44,6 @@ def recommendation_for(risk: str):
         "jadi berat badan rendah tidak otomatis berarti stunting."
     )
 
-
 @app.get("/health")
 def health():
     return {"status": "ok"}

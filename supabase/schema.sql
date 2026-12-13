@@ -1,6 +1,6 @@
 -- StuntAware database schema (Supabase / PostgreSQL)
 -- Run in Supabase SQL Editor after enabling Authentication.
-
+  
 create extension if not exists pgcrypto;
 
 create table if not exists public.children (
