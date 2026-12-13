@@ -105,3 +105,9 @@ input:focus, select:focus { border-color:#58a586; box-shadow:0 0 0 4px rgba(88,1
   .form-grid,.metrics{grid-template-columns:1fr;}
   .result-row,.history-item{flex-direction:column;align-items:flex-start;}
 }
+
+/* Account navigation and new forms */
+.nav {height:auto;min-height:72px;padding:12px 0;flex-wrap:wrap;}
+.nav-links {display:flex;flex-wrap:wrap;gap:12px;}
+.login-box .field + .field,.form-card > .field + .field {margin-top:16px;}
+@media(max-width:700px){.nav-links{width:100%;display:flex;gap:10px;font-size:13px}.nav-cta{padding:8px 10px}.nav-links button{padding:8px 10px}}

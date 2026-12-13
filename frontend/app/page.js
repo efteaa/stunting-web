@@ -25,10 +25,10 @@ export default function Home(){
     </div></section>
 
     <section className="section soft"><div className="container">
-      <div className="section-head"><span className="kicker">Cara kerja</span><h2>Screening sederhana, hasil yang mudah dipahami.</h2><p className="lead">Alur dibuat singkat agar sesuai target pengguna masyarakat umum dan prinsip usability pada proposal.</p></div>
+      <div className="section-head"><span className="kicker">Cara kerja</span><h2>Screening sederhana, hasil yang mudah dipahami.</h2><p className="lead">Tiga langkah untuk membaca hasil pemeriksaan dan informasi tindak lanjut.</p></div>
       <div className="grid-3">
         <div className="card"><div className="iconbox">1</div><h3>Isi data anak</h3><p className="subtle">Masukkan umur, jenis kelamin, tinggi/panjang badan, dan berat badan. Faktor tambahan dapat diisi bila tersedia.</p></div>
-        <div className="card"><div className="iconbox">2</div><h3>Proses klasifikasi</h3><p className="subtle">Data dikirim ke backend. Jika model ML final tersedia, pipeline model digunakan; jika belum, prototype memakai screening tinggi menurut umur WHO.</p></div>
+        <div className="card"><div className="iconbox">2</div><h3>Proses klasifikasi</h3><p className="subtle">Data dikirim ke backend. Screening menggunakan acuan pertumbuhan WHO. Klasifikasi model penelitian ditampilkan terpisah jika tersedia dan sesuai cakupan data.</p></div>
         <div className="card"><div className="iconbox">3</div><h3>Lihat hasil & edukasi</h3><p className="subtle">Hasil disertai penjelasan, anjuran tindak lanjut umum, dan penegasan bahwa underweight tidak sama dengan stunting.</p></div>
       </div>
     </div></section>
