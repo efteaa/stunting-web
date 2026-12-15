@@ -1,0 +1,24 @@
+# Render Blueprint untuk backend FastAPI StuntAware.
+# Frontend Next.js di-deploy terpisah ke Vercel (root directory: frontend).
+services:
+  - type: web
+    name: stuntaware-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ENABLE_EXPERIMENTAL_ML
+        value: "false"
