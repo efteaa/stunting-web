@@ -11,6 +11,7 @@ def base_payload(**overrides):
         "gender": "female",
         "height_cm": 85.0,
         "weight_kg": 11.0,
+        "breastfeeding": "stopped",
     }
     data.update(overrides)
     return data

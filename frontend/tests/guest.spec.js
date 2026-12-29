@@ -8,11 +8,12 @@ test("UC-03 and UC-04 guest screening without database history",async({page})=>{
  await page.getByLabel("Jenis kelamin").selectOption("female");
  await page.getByLabel("Panjang / tinggi badan (cm)").fill("68");
  await page.getByLabel("Berat badan (kg)").fill("7");
+ await page.getByLabel("Status menyusu (ASI)").selectOption("still");
  await page.screenshot({path:"test-results/screening.png",fullPage:true});
  await page.getByRole("button",{name:"Klasifikasikan"}).click();
  await expect(page).toHaveURL(/\/result$/);
  await expect(page.getByText("Hasil tidak disimpan ke database.")).toBeVisible();
- await expect(page.getByText("Model penelitian belum diaktifkan.",{exact:false})).toBeVisible();
+ await expect(page.getByText("File model belum tersedia.",{exact:false})).toBeVisible();
  await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:"test-results/result.png",fullPage:true});
  await page.goto("/history");
@@ -37,6 +38,7 @@ test("mobile screening and reset", async ({page}) => {
   await page.getByLabel("Jenis kelamin").selectOption("female");
   await page.getByLabel("Panjang / tinggi badan (cm)").fill("68");
   await page.getByLabel("Berat badan (kg)").fill("7");
+  await page.getByLabel("Status menyusu (ASI)").selectOption("still");
   await page.getByRole("button",{name:"Klasifikasikan"}).click();
   await expect(page).toHaveURL(/\/result$/);
   await expect(page.getByText("Hasil tidak disimpan ke database.")).toBeVisible();

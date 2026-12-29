@@ -1,9 +1,9 @@
-# Artefak model penelitian
+# Model klasifikasi stunting
 
-Jalankan `python scripts/train_grouped_validation.py` dari backend setelah memasang `requirements-ml.txt`. File keluaran berada di `experiment_output/stunting_model.joblib`. Artefak juga tersedia pada workflow model_validation. Gunakan hanya artefak yang dibuat dan diverifikasi sendiri; Joblib bukan format yang aman untuk unggahan tak tepercaya.
+Simpan `best_stunting_model_dhs.joblib` (keluaran bagian 8 `DHS_model.ipynb`) di folder ini. File `*.joblib` tidak ikut Git, jadi setiap komputer atau server perlu diberi salinannya. Gunakan hanya artefak yang dibuat sendiri.
 
-Untuk pengujian lokal, set `MODEL_PATH` ke lokasi artefak, pasang versi pustaka sesuai metrics.json, dan gunakan `ENABLE_EXPERIMENTAL_ML=true` hanya pada lingkungan eksperimen. Default path adalah `backend/model/stunting_model.joblib`.
+Bundle memuat pipeline, feature_columns, target_mapping, dan model_name. Urutan fitur: umur_bulan, jenis_kelamin (laki-laki 1, perempuan 0), tinggi_cm, berat_kg, asi_masih, asi_pernah_berhenti, asi_tidak_pernah. Label 0 = No dan 1 = Yes (stunting).
 
-Bundle memuat pipeline, feature_columns, target_mapping, model_name, dan metadata evaluasi. Urutan fitur: Gender, Age, Birth Weight, Birth Length, Body Weight, Body Length, Breastfeeding. Label 0 = No dan 1 = Yes. MLModelService mengubah input API ke nama dan format tersebut. Data di luar rentang fitur pelatihan atau kategori Breastfeeding selain No tidak diproses. Pemeriksaan rentang marginal bukan validasi klinis atau jaminan dukungan kombinasi fitur.
+Aturan kategori: prediksi No menghasilkan risiko rendah. Prediksi Yes menghasilkan risiko sedang, atau tinggi bila tinggi badan di bawah -3 SD WHO. Jika file model tidak ada atau `ENABLE_ML_MODEL=false`, kategori memakai acuan WHO dan halaman hasil menampilkan keterangannya.
 
-Uji artefak aktual menggunakan `python scripts/check_exported_model.py`. Kelas biner tidak menggantikan kategori panjang/tinggi menurut umur WHO.
+`MODEL_PATH` dapat diisi untuk memakai lokasi lain. Uji model dengan `python scripts/check_exported_model.py` dari folder backend.

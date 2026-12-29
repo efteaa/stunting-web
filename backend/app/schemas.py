@@ -11,7 +11,7 @@ class ScreeningInput(BaseModel):
     weight_kg: float = Field(gt=1, lt=50, multiple_of=0.01)
     birth_weight_kg: Optional[float] = Field(default=None, gt=0.3, lt=8, multiple_of=0.01)
     birth_length_cm: Optional[float] = Field(default=None, gt=20, lt=70, multiple_of=0.1)
-    breastfeeding: Optional[Literal["yes", "no", "unknown", "exclusive", "non_exclusive"]] = None
+    breastfeeding: Literal["still", "stopped", "never"]
 
 class PredictionOutput(BaseModel):
     screening_id: str

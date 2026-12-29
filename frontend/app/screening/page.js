@@ -5,7 +5,7 @@ import Link from "next/link";
 import {screeningController} from "../../controllers/ScreeningController";
 import {childController} from "../../controllers/ChildController";
 import {useSession} from "../../hooks/useSession";
-const initial={child_id:"",child_name:"",age_month:"",gender:"",height_cm:"",weight_kg:"",birth_weight_kg:"",birth_length_cm:"",breastfeeding:"unknown"};
+const initial={child_id:"",child_name:"",age_month:"",gender:"",height_cm:"",weight_kg:"",birth_weight_kg:"",birth_length_cm:"",breastfeeding:""};
 export default function ScreeningPage(){
  const [form,setForm]=useState(initial),[error,setError]=useState(""),[loading,setLoading]=useState(false),[children,setChildren]=useState([]);
  const {session,ready}=useSession(),userId=session?.user?.id,router=useRouter();
@@ -29,7 +29,7 @@ export default function ScreeningPage(){
  <div className="field"><label htmlFor="weight">Berat badan (kg) *</label><input id="weight" required type="number" min={1.01} max={49.99} step=".01" value={form.weight_kg} onChange={e=>set("weight_kg",e.target.value)}/></div>
  <div className="field"><label htmlFor="bw">Berat lahir (kg)</label><input id="bw" type="number" min={.31} max={7.99} step=".01" value={form.birth_weight_kg} onChange={e=>set("birth_weight_kg",e.target.value)}/></div>
  <div className="field"><label htmlFor="bl">Panjang lahir (cm)</label><input id="bl" type="number" min={20.1} max={69.9} step=".1" value={form.birth_length_cm} onChange={e=>set("birth_length_cm",e.target.value)}/></div>
- <div className="field full"><label htmlFor="bf">Riwayat pemberian ASI (opsional)</label><select id="bf" value={form.breastfeeding} onChange={e=>set("breastfeeding",e.target.value)}><option value="unknown">Tidak diketahui</option><option value="yes">Ya</option><option value="no">Tidak</option></select></div></div>
- {error&&<div className="error" role="alert">{error}</div>}<div className="notice">Screening bukan diagnosis medis. Model penelitian bersifat eksperimental dan tidak digunakan untuk menentukan tingkat keparahan.</div>
+ <div className="field full"><label htmlFor="bf">Status menyusu (ASI) *</label><select id="bf" required value={form.breastfeeding} onChange={e=>set("breastfeeding",e.target.value)}><option value="">Pilih</option><option value="still">Masih menyusu</option><option value="stopped">Pernah, sudah berhenti</option><option value="never">Tidak pernah</option></select></div></div>
+ {error&&<div className="error" role="alert">{error}</div>}<div className="notice">Screening bukan diagnosis medis. Hasil klasifikasi model dapat keliru dan perlu dikonfirmasi oleh tenaga kesehatan.</div>
  <div className="form-actions"><button type="button" className="btn btn-secondary" disabled={loading} onClick={()=>{setForm(initial);setError("");}}>Reset</button><button className="btn btn-primary" disabled={loading||!ready}>{loading?"Memproses...":"Klasifikasikan"}</button></div></form></div>;
 }

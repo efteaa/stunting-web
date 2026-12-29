@@ -7,7 +7,7 @@ from app.main import app
 from app.who_hfa import WHO_HFA, classify_who_hfa
 
 client = TestClient(app)
-BASE = {"age_month": 12, "gender": "female", "height_cm": 68.0, "weight_kg": 7.0}
+BASE = {"age_month": 12, "gender": "female", "height_cm": 68.0, "weight_kg": 7.0, "breastfeeding": "still"}
 
 
 @pytest.mark.parametrize("height,weight", [(68.91, 7.0), (68.9, 7.001)])

@@ -6,8 +6,8 @@ async function buka(page,url){
   await expect(page.locator("#main-nav").getByText(/^(Masuk|Keluar)$/)).toBeAttached();
 }
 
-// Data contoh pengujian: anak perempuan, 12 bulan, tinggi 74 cm, berat 9 kg.
-const DATA={age:"12",sex:"female",height:"74",weight:"9"};
+// Data contoh pengujian: anak perempuan, 12 bulan, tinggi 74 cm, berat 9 kg, masih menyusu.
+const DATA={age:"12",sex:"female",height:"74",weight:"9",bf:"still"};
 async function isiScreening(page,ubah={}){
   await buka(page,"/screening");
   await expect(page.getByRole("button",{name:"Klasifikasikan"})).toBeEnabled();

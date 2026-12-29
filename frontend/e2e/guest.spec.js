@@ -20,20 +20,21 @@ test("02 Home: tombol Mulai screening dan Pelajari stunting",async({page})=>{
   await expect(page).toHaveURL("/screening");
 });
 for(const [no,tinggi,label,anjuran] of [
-  ["03","74","Tidak di bawah −2 SD","pemantauan"],
-  ["04","68","Di bawah −2 SD","pengukuran ulang"],
-  ["05","65","Di bawah −3 SD","Konsultasikan"]
+  ["03","74","Risiko rendah","pemantauan"],
+  ["04","68","Risiko sedang","pengukuran ulang"],
+  ["05","65","Risiko tinggi","Konsultasikan"]
 ])test(`${no} Screening: tinggi ${tinggi} cm menampilkan "${label}"`,async({page})=>{
   await isiScreening(page,{height:tinggi});
   await klasifikasikan(page);
   await expect(page).toHaveURL("/result");
   await expect(page.getByText(label,{exact:true})).toBeVisible();
   await expect(page.locator(".result-hero")).toContainText(anjuran);
+  await expect(page.getByText("Model XGBoost:",{exact:false})).toBeVisible();
   await expect(page.getByText("Hasil tidak disimpan ke database.")).toBeVisible();
   await bukti(page);
 });
 test("06 Screening: data opsional diisi dan nama tampil pada hasil",async({page})=>{
-  await isiScreening(page,{name:"Anak Contoh",bw:"2.8",bl:"49",bf:"no"});
+  await isiScreening(page,{name:"Anak Contoh",bw:"2.8",bl:"49",bf:"never"});
   await klasifikasikan(page);
   await expect(page.getByRole("heading",{name:"Anak Contoh"})).toBeVisible();
   await bukti(page);
@@ -74,7 +75,7 @@ test("10 Validasi pengukuran: tinggi 20 cm dan berat 60 kg ditolak",async({page}
 test("11 Reset formulir: seluruh isian kembali kosong",async({page})=>{
   await isiScreening(page,{name:"Anak Contoh"});
   await page.getByRole("button",{name:"Reset"}).click();
-  for(const id of ["name","age","sex","height","weight"])await expect(page.locator("#"+id)).toHaveValue("");
+  for(const id of ["name","age","sex","height","weight","bf"])await expect(page.locator("#"+id)).toHaveValue("");
   await bukti(page);
 });
 test("12 Halaman hasil: tombol Baca edukasi dan Screening lagi",async({page})=>{

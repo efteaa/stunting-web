@@ -46,6 +46,7 @@ async function screeningAnak(p,nama,tinggi){
   await buka(p,"/screening");
   await p.locator("#child").selectOption({label:nama});
   for(const [id,nilai] of [["age","12"],["height",tinggi],["weight","9"]])await p.locator("#"+id).fill(nilai);
+  await p.locator("#bf").selectOption("still");
   await klasifikasikan(p);
   await expect(p.getByText("Hasil tersimpan pada akun.")).toBeVisible();
 }
@@ -103,6 +104,7 @@ test("08 Screening: formulir tanpa profil anak ditolak",async()=>{
   await expect(page.locator("#child")).toBeVisible();
   for(const [id,nilai] of [["age","12"],["height","74"],["weight","9"]])await page.locator("#"+id).fill(nilai);
   await page.locator("#sex").selectOption("female");
+  await page.locator("#bf").selectOption("still");
   await klasifikasikan(page);
   await harusDitolak(page,"child","/screening");
   await bukti(page);
@@ -114,7 +116,7 @@ test("09 Screening: hasil tersimpan pada akun",async()=>{
 test("11 Riwayat: daftar pemeriksaan dan grafik tampil",async()=>{
   await buka(page,"/history");
   await pilihAnak(page,ANAK_A);
-  await expect(kartu(page,ANAK_A)).toContainText("Tidak di bawah −2 SD");
+  await expect(kartu(page,ANAK_A)).toContainText("Risiko rendah");
   await expect(page.getByRole("img",{name:"Grafik tinggi badan anak terhadap umur"})).toBeVisible();
   await bukti(page);
 });
@@ -129,7 +131,7 @@ test("13 Pilih anak: daftar dan grafik berganti",async()=>{
   await tambahAnak(page,ANAK_B);
   await screeningAnak(page,ANAK_B,"65");
   await buka(page,"/history");
-  for(const [nama,status] of [[ANAK_A,"Tidak di bawah −2 SD"],[ANAK_B,"Di bawah −3 SD"]]){
+  for(const [nama,status] of [[ANAK_A,"Risiko rendah"],[ANAK_B,"Risiko tinggi"]]){
     await pilihAnak(page,nama);
     await expect(kartu(page,nama)).toContainText(status);
     await expect(kartu(page,nama===ANAK_A?ANAK_B:ANAK_A)).toHaveCount(0);
@@ -142,7 +144,7 @@ test("14 Riwayat antar-browser: riwayat yang sama tampil",async({browser})=>{
   await expect(lain).toHaveURL("/children");
   await buka(lain,"/history");
   await pilihAnak(lain,ANAK_A);
-  await expect(kartu(lain,ANAK_A)).toContainText("Tidak di bawah −2 SD");
+  await expect(kartu(lain,ANAK_A)).toContainText("Risiko rendah");
   await bukti(lain);
   await lain.context().close();
 });
