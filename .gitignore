@@ -7,3 +7,6 @@ __pycache__/
 .env.local
 *.joblib
 .DS_Store
+.env.e2e
+playwright-report/
+test-results/
